@@ -1,0 +1,13 @@
+{
+ "group": "01",
+ "n": 144,
+ "n_pos": 47,
+ "n_draws": 20000,
+ "seed": 42,
+ "observed_shuffle_pr_auc": 0.40044616619601103,
+ "base_rate": 0.3263888888888889,
+ "random_mean": 0.3476593924053554,
+ "random_p2_5": 0.2793365115049761,
+ "random_p97_5": 0.43996046438428715,
+ "share_draws_ge_observed": 0.1076
+}

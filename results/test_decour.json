@@ -1,0 +1,87 @@
+{
+ "truncation": {
+  "pct_rows_context_truncated": 5.406301824212272,
+  "pct_rows_target_alone_over_max_length": 0.0,
+  "n_rows_empty_context": 0,
+  "max_input_tokens_noctx": 232,
+  "max_input_tokens_ctx": 256,
+  "mean_input_tokens_noctx": 17.698175787728026,
+  "mean_input_tokens_ctx": 94.91741293532338
+ },
+ "checks": [
+  {
+   "check": "same_rows_labels_folds_as_exp03b",
+   "found": 1.0,
+   "expected": 1.0,
+   "tolerance": 0.0,
+   "passed": true
+  },
+  {
+   "check": "truncation_examples_target_whole_oldest_context_dropped",
+   "found": 1.0,
+   "expected": 1.0,
+   "tolerance": 0.0,
+   "passed": true
+  },
+  {
+   "check": "max_input_tokens_within_512_positions_of_both_models",
+   "found": 1.0,
+   "expected": 1.0,
+   "tolerance": 0.0,
+   "passed": true
+  }
+ ],
+ "folds": [
+  {
+   "group": "01",
+   "n": 144,
+   "n_pos": 47,
+   "base_rate": 0.3263888888888889,
+   "f1": 0.688,
+   "pr_auc": 0.7069547291123528,
+   "share_pred_pos": 0.5416666666666666,
+   "threshold": 0.4354100525379181,
+   "val_groups": "10 17 19 25 29",
+   "n_fit": 2511,
+   "n_val": 360,
+   "epochs": 1,
+   "gpu": "Tesla T4",
+   "minutes": 0.36239221546666156,
+   "model": "noctx"
+  },
+  {
+   "group": "01",
+   "n": 144,
+   "n_pos": 47,
+   "base_rate": 0.3263888888888889,
+   "f1": 0.6666666666666666,
+   "pr_auc": 0.5536057900167154,
+   "share_pred_pos": 0.5277777777777778,
+   "threshold": 0.4671466052532196,
+   "val_groups": "10 17 19 25 29",
+   "n_fit": 2511,
+   "n_val": 360,
+   "epochs": 1,
+   "gpu": "Tesla T4",
+   "minutes": 0.5410411592666681,
+   "model": "ctx"
+  }
+ ],
+ "label_shuffle": {
+  "group": "01",
+  "n": 144,
+  "n_pos": 47,
+  "base_rate": 0.3263888888888889,
+  "f1": 0.49473684210526314,
+  "pr_auc": 0.40044616619601103,
+  "share_pred_pos": 0.9930555555555556,
+  "threshold": 0.4068619906902313,
+  "val_groups": "10 17 19 25 29",
+  "n_fit": 2511,
+  "n_val": 360,
+  "epochs": 1,
+  "gpu": "Tesla T4",
+  "minutes": 0.27323564691667646,
+  "random_scores_pr_auc": 0.3549973416804058
+ }
+}

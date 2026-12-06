@@ -1,0 +1,612 @@
+{
+  "git": {
+    "commit": "e216c49dec10c715d2498b3df1ba16c5ee539e05",
+    "uncommitted_tracked_changes": []
+  },
+  "settings": {
+    "seed": 42,
+    "C_grid": [
+      1e-05,
+      0.0001,
+      0.001,
+      0.01,
+      0.1,
+      1,
+      10,
+      100
+    ],
+    "inner_cv": "GroupKFold(5) by game",
+    "C_selection": "average precision",
+    "threshold": "max Lie F1 on inner OOF / validation",
+    "bootstrap": "2000 resamples of games, percentile 95% CI",
+    "tfidf_lr": "[('tfidf', TfidfVectorizer(min_df=2, ngram_range=(1, 2), sublinear_tf=True)), ('lr', LogisticRegression(class_weight='balanced', max_iter=1000, random_state=42,\n                   solver='liblinear'))]",
+    "length_only": "LogisticRegression(balanced, liblinear) on log(1 + number of words)"
+  },
+  "versions": {
+    "python": "3.10.9",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "scipy": "1.15.3"
+  },
+  "data": {
+    "n_messages": 17289,
+    "n_lies": 887,
+    "base_rate": 0.051304297530221525,
+    "n_games": 12,
+    "n_conversations": 252,
+    "n_empty_conversations": 6
+  },
+  "shuffled_label_check": {
+    "pr_auc": 0.057481960550174904,
+    "base_rate": 0.051304297530221525,
+    "tolerance": 0.02,
+    "passed": true
+  },
+  "leave_one_game_out": {
+    "majority": {
+      "pooled": {
+        "lie_f1_tuned": 0.0,
+        "lie_f1_05": 0.0,
+        "pr_auc": 0.051304297530221525,
+        "macro_f1": 0.4868362470689502,
+        "roc_auc": 0.5
+      },
+      "ci95": {
+        "lie_f1_tuned": [
+          0.0,
+          0.0
+        ],
+        "lie_f1_05": [
+          0.0,
+          0.0
+        ],
+        "pr_auc": [
+          0.03344307109569186,
+          0.07388623311969424
+        ],
+        "macro_f1": [
+          0.4808198678613434,
+          0.491497049809797
+        ],
+        "roc_auc": [
+          0.5,
+          0.5
+        ]
+      },
+      "per_fold_mean_sd": {
+        "lie_f1": [
+          0.0,
+          0.0
+        ],
+        "pr_auc": [
+          0.05600427538014085,
+          0.03439141114282636
+        ]
+      },
+      "per_fold": [
+        {
+          "game": 1,
+          "n_messages": 2618,
+          "n_lies": 219,
+          "lie_f1": 0.0,
+          "pr_auc": 0.08365164247517189,
+          "C": null,
+          "threshold": 0.5
+        },
+        {
+          "game": 2,
+          "n_messages": 3302,
+          "n_lies": 78,
+          "lie_f1": 0.0,
+          "pr_auc": 0.023622047244094488,
+          "C": null,
+          "threshold": 0.5
+        },
+        {
+          "game": 3,
+          "n_messages": 1914,
+          "n_lies": 45,
+          "lie_f1": 0.0,
+          "pr_auc": 0.023510971786833857,
+          "C": null,
+          "threshold": 0.5
+        },
+        {
+          "game": 4,
+          "n_messages": 1546,
+          "n_lies": 193,
+          "lie_f1": 0.0,
+          "pr_auc": 0.12483829236739974,
+          "C": null,
+          "threshold": 0.5
+        },
+        {
+          "game": 5,
+          "n_messages": 427,
+          "n_lies": 41,
+          "lie_f1": 0.0,
+          "pr_auc": 0.09601873536299765,
+          "C": null,
+          "threshold": 0.5
+        },
+        {
+          "game": 6,
+          "n_messages": 521,
+          "n_lies": 50,
+          "lie_f1": 0.0,
+          "pr_auc": 0.09596928982725528,
+          "C": null,
+          "threshold": 0.5
+        },
+        {
+          "game": 7,
+          "n_messages": 1003,
+          "n_lies": 45,
+          "lie_f1": 0.0,
+          "pr_auc": 0.0448654037886341,
+          "C": null,
+          "threshold": 0.5
+        },
+        {
+          "game": 8,
+          "n_messages": 905,
+          "n_lies": 27,
+          "lie_f1": 0.0,
+          "pr_auc": 0.02983425414364641,
+          "C": null,
+          "threshold": 0.5
+        },
+        {
+          "game": 9,
+          "n_messages": 1611,
+          "n_lies": 56,
+          "lie_f1": 0.0,
+          "pr_auc": 0.03476101800124146,
+          "C": null,
+          "threshold": 0.5
+        },
+        {
+          "game": 10,
+          "n_messages": 831,
+          "n_lies": 30,
+          "lie_f1": 0.0,
+          "pr_auc": 0.036101083032490974,
+          "C": null,
+          "threshold": 0.5
+        },
+        {
+          "game": 11,
+          "n_messages": 1416,
+          "n_lies": 56,
+          "lie_f1": 0.0,
+          "pr_auc": 0.03954802259887006,
+          "C": null,
+          "threshold": 0.5
+        },
+        {
+          "game": 12,
+          "n_messages": 1195,
+          "n_lies": 47,
+          "lie_f1": 0.0,
+          "pr_auc": 0.03933054393305439,
+          "C": null,
+          "threshold": 0.5
+        }
+      ]
+    },
+    "length_only": {
+      "pooled": {
+        "lie_f1_tuned": 0.13468013468013468,
+        "lie_f1_05": 0.1210877373011801,
+        "pr_auc": 0.09342909896564157,
+        "macro_f1": 0.5129565012366067,
+        "roc_auc": 0.6340620737125163
+      },
+      "ci95": {
+        "lie_f1_tuned": [
+          0.0748787709104287,
+          0.18622270808991498
+        ],
+        "lie_f1_05": [
+          0.07519235588149924,
+          0.17019238923686408
+        ],
+        "pr_auc": [
+          0.05603788867676587,
+          0.12549501939677923
+        ],
+        "macro_f1": [
+          0.46825397020240067,
+          0.5453157548805239
+        ],
+        "roc_auc": [
+          0.5707775362502772,
+          0.6673830106352662
+        ]
+      },
+      "per_fold_mean_sd": {
+        "lie_f1": [
+          0.11995515423138052,
+          0.08189309865609377
+        ],
+        "pr_auc": [
+          0.08935419019176004,
+          0.054613699246635054
+        ]
+      },
+      "per_fold": [
+        {
+          "game": 1,
+          "n_messages": 2618,
+          "n_lies": 219,
+          "lie_f1": 0.19977298524404086,
+          "pr_auc": 0.1288647303101584,
+          "C": 0.01,
+          "threshold": 0.5847946412213555
+        },
+        {
+          "game": 2,
+          "n_messages": 3302,
+          "n_lies": 78,
+          "lie_f1": 0.022727272727272728,
+          "pr_auc": 0.03315436492756731,
+          "C": 0.01,
+          "threshold": 0.5658730711843254
+        },
+        {
+          "game": 3,
+          "n_messages": 1914,
+          "n_lies": 45,
+          "lie_f1": 0.033734939759036145,
+          "pr_auc": 0.02215207439412114,
+          "C": 1e-05,
+          "threshold": 0.5088433562517762
+        },
+        {
+          "game": 4,
+          "n_messages": 1546,
+          "n_lies": 193,
+          "lie_f1": 0.255,
+          "pr_auc": 0.20403651659851635,
+          "C": 10.0,
+          "threshold": 0.5951291018800966
+        },
+        {
+          "game": 5,
+          "n_messages": 427,
+          "n_lies": 41,
+          "lie_f1": 0.06896551724137931,
+          "pr_auc": 0.10555192645309555,
+          "C": 0.01,
+          "threshold": 0.5921443245809774
+        },
+        {
+          "game": 6,
+          "n_messages": 521,
+          "n_lies": 50,
+          "lie_f1": 0.21008403361344538,
+          "pr_auc": 0.1392573645002052,
+          "C": 0.01,
+          "threshold": 0.5622558687216139
+        },
+        {
+          "game": 7,
+          "n_messages": 1003,
+          "n_lies": 45,
+          "lie_f1": 0.0379746835443038,
+          "pr_auc": 0.039610373859671005,
+          "C": 0.01,
+          "threshold": 0.5965540381428555
+        },
+        {
+          "game": 8,
+          "n_messages": 905,
+          "n_lies": 27,
+          "lie_f1": 0.03278688524590164,
+          "pr_auc": 0.035009014035776234,
+          "C": 0.01,
+          "threshold": 0.5917553070459631
+        },
+        {
+          "game": 9,
+          "n_messages": 1611,
+          "n_lies": 56,
+          "lie_f1": 0.14814814814814814,
+          "pr_auc": 0.08471433122271893,
+          "C": 0.01,
+          "threshold": 0.5847032299919728
+        },
+        {
+          "game": 10,
+          "n_messages": 831,
+          "n_lies": 30,
+          "lie_f1": 0.09049773755656108,
+          "pr_auc": 0.06462376440923129,
+          "C": 0.01,
+          "threshold": 0.5875179554036187
+        },
+        {
+          "game": 11,
+          "n_messages": 1416,
+          "n_lies": 56,
+          "lie_f1": 0.1527777777777778,
+          "pr_auc": 0.08596645408451295,
+          "C": 1.0,
+          "threshold": 0.5687655822073365
+        },
+        {
+          "game": 12,
+          "n_messages": 1195,
+          "n_lies": 47,
+          "lie_f1": 0.18699186991869918,
+          "pr_auc": 0.12930936750554606,
+          "C": 100.0,
+          "threshold": 0.5665560498520505
+        }
+      ]
+    },
+    "tfidf_lr": {
+      "pooled": {
+        "lie_f1_tuned": 0.1381110583768391,
+        "lie_f1_05": 0.11303482587064677,
+        "pr_auc": 0.08341817452325505,
+        "macro_f1": 0.5092478622143713,
+        "roc_auc": 0.6204142412857783
+      },
+      "ci95": {
+        "lie_f1_tuned": [
+          0.08656198145457202,
+          0.18586740298215707
+        ],
+        "lie_f1_05": [
+          0.06904873854729243,
+          0.1698008744119911
+        ],
+        "pr_auc": [
+          0.05575640356066938,
+          0.12067673949485531
+        ],
+        "macro_f1": [
+          0.4801885424829035,
+          0.5350374417479214
+        ],
+        "roc_auc": [
+          0.5636853385384262,
+          0.6579785939982424
+        ]
+      },
+      "per_fold_mean_sd": {
+        "lie_f1": [
+          0.13125031876564972,
+          0.07058233682228233
+        ],
+        "pr_auc": [
+          0.1116640136060124,
+          0.07179848368243626
+        ]
+      },
+      "per_fold": [
+        {
+          "game": 1,
+          "n_messages": 2618,
+          "n_lies": 219,
+          "lie_f1": 0.189010989010989,
+          "pr_auc": 0.15452779329579436,
+          "C": 0.0001,
+          "threshold": 0.5003408022424709
+        },
+        {
+          "game": 2,
+          "n_messages": 3302,
+          "n_lies": 78,
+          "lie_f1": 0.08450704225352113,
+          "pr_auc": 0.04320300988318477,
+          "C": 0.0001,
+          "threshold": 0.5002853234486276
+        },
+        {
+          "game": 3,
+          "n_messages": 1914,
+          "n_lies": 45,
+          "lie_f1": 0.03475513428120063,
+          "pr_auc": 0.028500364569160195,
+          "C": 1e-05,
+          "threshold": 0.5000378775250317
+        },
+        {
+          "game": 4,
+          "n_messages": 1546,
+          "n_lies": 193,
+          "lie_f1": 0.2751540041067762,
+          "pr_auc": 0.2421229520904108,
+          "C": 0.01,
+          "threshold": 0.5087652843484554
+        },
+        {
+          "game": 5,
+          "n_messages": 427,
+          "n_lies": 41,
+          "lie_f1": 0.12631578947368421,
+          "pr_auc": 0.11229165702424225,
+          "C": 0.01,
+          "threshold": 0.5099311136423876
+        },
+        {
+          "game": 6,
+          "n_messages": 521,
+          "n_lies": 50,
+          "lie_f1": 0.23645320197044334,
+          "pr_auc": 0.22368790596312088,
+          "C": 0.01,
+          "threshold": 0.5101575895572839
+        },
+        {
+          "game": 7,
+          "n_messages": 1003,
+          "n_lies": 45,
+          "lie_f1": 0.0851063829787234,
+          "pr_auc": 0.04867639120904156,
+          "C": 0.1,
+          "threshold": 0.5369771353131659
+        },
+        {
+          "game": 8,
+          "n_messages": 905,
+          "n_lies": 27,
+          "lie_f1": 0.06666666666666667,
+          "pr_auc": 0.04291396315380006,
+          "C": 0.01,
+          "threshold": 0.5116241774900825
+        },
+        {
+          "game": 9,
+          "n_messages": 1611,
+          "n_lies": 56,
+          "lie_f1": 0.10319410319410319,
+          "pr_auc": 0.12638312699620297,
+          "C": 0.01,
+          "threshold": 0.5053779360441923
+        },
+        {
+          "game": 10,
+          "n_messages": 831,
+          "n_lies": 30,
+          "lie_f1": 0.10975609756097561,
+          "pr_auc": 0.0641184640616724,
+          "C": 0.1,
+          "threshold": 0.5430629524564713
+        },
+        {
+          "game": 11,
+          "n_messages": 1416,
+          "n_lies": 56,
+          "lie_f1": 0.11447811447811448,
+          "pr_auc": 0.15892604032536628,
+          "C": 0.1,
+          "threshold": 0.5097214216858338
+        },
+        {
+          "game": 12,
+          "n_messages": 1195,
+          "n_lies": 47,
+          "lie_f1": 0.14960629921259844,
+          "pr_auc": 0.09461649470015211,
+          "C": 0.1,
+          "threshold": 0.49832664112713215
+        }
+      ]
+    }
+  },
+  "paired_difference_tfidf_lr_minus_length_only": {
+    "pr_auc": {
+      "mean": -0.006317962473476168,
+      "ci95": [
+        -0.016261328162155097,
+        0.009281371198258337
+      ],
+      "share_above_0": 0.148
+    },
+    "lie_f1_tuned": {
+      "mean": 0.0027846655391014215,
+      "ci95": [
+        -0.016905725253255347,
+        0.022315452579028974
+      ],
+      "share_above_0": 0.617
+    }
+  },
+  "paired_per_fold_pr_auc": {
+    "tfidf_lr_minus_length_only": {
+      "mean": 0.022309823414252347,
+      "sd": 0.03283508168682305,
+      "ci95": [
+        0.004184512063020421,
+        0.04016501151204283
+      ],
+      "n_folds": 12,
+      "n_folds_a_ahead": 10,
+      "n_folds_tied": 0,
+      "n_clusters": 12
+    },
+    "tfidf_lr_minus_majority": {
+      "mean": 0.05565973822587153,
+      "sd": 0.04792137315165361,
+      "ci95": [
+        0.02968768007117594,
+        0.08246192528526301
+      ],
+      "n_folds": 12,
+      "n_folds_a_ahead": 12,
+      "n_folds_tied": 0,
+      "n_clusters": 12
+    }
+  },
+  "official_split": {
+    "majority": {
+      "C": null,
+      "threshold": 0.5,
+      "n_test_messages": 2741,
+      "n_test_lies": 240,
+      "test_base_rate": 0.08755928493250638,
+      "lie_f1_tuned": 0.0,
+      "lie_f1_05": 0.0,
+      "pr_auc": 0.08755928493250638,
+      "macro_f1": 0.47710797405570393,
+      "roc_auc": 0.5
+    },
+    "length_only": {
+      "C": 1e-05,
+      "threshold": 0.5095856356968622,
+      "n_test_messages": 2741,
+      "n_test_lies": 240,
+      "test_base_rate": 0.08755928493250638,
+      "lie_f1_tuned": 0.13333333333333333,
+      "lie_f1_05": 0.16101979201610198,
+      "pr_auc": 0.1668072486128232,
+      "macro_f1": 0.5389104554865425,
+      "roc_auc": 0.6672614287618286
+    },
+    "tfidf_lr": {
+      "C": 1e-05,
+      "threshold": 0.5000440147757432,
+      "n_test_messages": 2741,
+      "n_test_lies": 240,
+      "test_base_rate": 0.08755928493250638,
+      "lie_f1_tuned": 0.21670428893905191,
+      "lie_f1_05": 0.17273751408186255,
+      "pr_auc": 0.2064960466128583,
+      "macro_f1": 0.5739207096610321,
+      "roc_auc": 0.6808260029321604
+    }
+  },
+  "kim_settings_official_split": {
+    "settings": "[('tfidf', TfidfVectorizer(max_features=20000, min_df=2, ngram_range=(1, 2))), ('lr', LogisticRegression(class_weight='balanced', max_iter=2000, random_state=42))]",
+    "results": [
+      {
+        "threshold_rule": "0.5",
+        "threshold": 0.5,
+        "lie_f1": 0.18568665377176016,
+        "pr_auc": 0.1514468109844479,
+        "accuracy": 0.8464064210142284,
+        "balanced_accuracy": 0.55421831267493
+      },
+      {
+        "threshold_rule": "0.40",
+        "threshold": 0.4,
+        "lie_f1": 0.20565552699228792,
+        "pr_auc": 0.1514468109844479,
+        "accuracy": 0.774534841298796,
+        "balanced_accuracy": 0.5751032920165268
+      },
+      {
+        "threshold_rule": "validation_best",
+        "threshold": 0.2951615635396101,
+        "lie_f1": 0.2082994304312449,
+        "pr_auc": 0.1514468109844479,
+        "accuracy": 0.6450200656694637,
+        "balanced_accuracy": 0.594535519125683
+      }
+    ]
+  }
+}

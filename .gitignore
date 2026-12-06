@@ -1,0 +1,5 @@
+# Datasets never go in git (DECOUR: anonymous use only, never public)
+data/
+__pycache__/
+.venv/
+results/

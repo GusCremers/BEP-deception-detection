@@ -1,0 +1,560 @@
+{
+  "git": {
+    "commit": "e216c49dec10c715d2498b3df1ba16c5ee539e05",
+    "uncommitted_tracked_changes": []
+  },
+  "settings": {
+    "seed": 42,
+    "C_grid": [
+      1e-05,
+      0.0001,
+      0.001,
+      0.01,
+      0.1,
+      1,
+      10,
+      100
+    ],
+    "inner_cv": "GroupKFold(5) by the outer group (subject for leave-one-subject-out, hearing for leave-one-hearing-out)",
+    "C_selection": "average precision of inner out-of-fold scores (ties keep the smaller C)",
+    "threshold": "max F1 of the false class on inner out-of-fold scores at the chosen C",
+    "refit": "chosen C refit on all training data for the test scores",
+    "tfidf_lr": "[('tfidf', TfidfVectorizer(min_df=2, ngram_range=(1, 2), sublinear_tf=True)), ('lr', LogisticRegression(class_weight='balanced', max_iter=1000, random_state=42,\n                   solver='liblinear'))]",
+    "length_only": "LogisticRegression(balanced, liblinear) on log(1 + number of tokens)",
+    "majority": "always non-false (score 0, so per-fold PR-AUC = fold base rate)",
+    "positive_class": "false (y = 1); true and uncertain = 0",
+    "text": "anonymised token layer, tokens joined by spaces",
+    "bootstrap": "2000 resamples of subjects (seed 42), percentile 95% CI of the unweighted mean per-fold difference",
+    "shuffled_labels": "shuffled within each hearing (seed 42)",
+    "shuffle_tolerance": 0.02,
+    "edge_warning_share": 0.25
+  },
+  "versions": {
+    "python": "3.10.9",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "scipy": "1.15.3"
+  },
+  "data": {
+    "n_utterances": 3015,
+    "n_false": 945,
+    "base_rate": 0.31343283582089554,
+    "label_counts": {
+      "true": 1202,
+      "false": 945,
+      "uncertain": 868
+    },
+    "n_hearings": 35,
+    "n_subjects": 31,
+    "loader_checks": [
+      {
+        "check": "hearings",
+        "found": "35",
+        "expected": "35",
+        "passed": true
+      },
+      {
+        "check": "utterances",
+        "found": "3015",
+        "expected": "3015",
+        "passed": true
+      },
+      {
+        "check": "false",
+        "found": "945",
+        "expected": "945",
+        "passed": true
+      },
+      {
+        "check": "true",
+        "found": "1202",
+        "expected": "1202",
+        "passed": true
+      },
+      {
+        "check": "uncertain",
+        "found": "868",
+        "expected": "868",
+        "passed": true
+      },
+      {
+        "check": "subjects",
+        "found": "31",
+        "expected": "31",
+        "passed": true
+      },
+      {
+        "check": "subjects_in_2_hearings",
+        "found": "4",
+        "expected": "4",
+        "passed": true
+      },
+      {
+        "check": "transitions",
+        "found": "{'interviewee->interviewee': 0, 'interviewer->interviewee': 2094, 'interviewer->interviewer': 260}",
+        "expected": "{'interviewee->interviewee': 0, 'interviewer->interviewee': 2094, 'interviewer->interviewer': 260}",
+        "passed": true
+      },
+      {
+        "check": "same_questioner_consecutive_exchanges",
+        "found": "(1816, 2059)",
+        "expected": "(1816, 2059)",
+        "passed": true
+      },
+      {
+        "check": "per_subject_counts_equal_csv",
+        "found": "equal",
+        "expected": "equal",
+        "passed": true
+      }
+    ]
+  },
+  "shuffled_label_check": {
+    "n_folds": 31,
+    "mean_per_fold_pr_auc": 0.3585395953890254,
+    "sd_per_fold_pr_auc": 0.13956795680051115,
+    "mean_per_fold_base_rate": 0.3384176433232462,
+    "mean_per_fold_false_f1": 0.487924476901544,
+    "pooled": {
+      "pr_auc": 0.3017742365058258,
+      "false_f1": 0.4767441860465116,
+      "false_precision": 0.3131849883759548,
+      "false_recall": 0.9978835978835979,
+      "accuracy": 0.31343283582089554,
+      "balanced_accuracy": 0.49942489072923857,
+      "macro_f1": 0.23933641317754706,
+      "counts": {
+        "tp": 943,
+        "fp": 2068,
+        "fn": 2,
+        "tn": 2
+      },
+      "precision_undefined": false
+    },
+    "pooled_base_rate": 0.31343283582089554,
+    "C_choice": {
+      "counts": {
+        "1e-05": 18,
+        "0.0001": 0,
+        "0.001": 0,
+        "0.01": 1,
+        "0.1": 0,
+        "1": 3,
+        "10": 4,
+        "100": 5
+      },
+      "n_at_lowest": 18,
+      "n_at_highest": 5,
+      "share_at_edge": 0.7419354838709677,
+      "edge_warning": true
+    },
+    "expected_mean_per_fold_pr_auc_random_scores": 0.38382274845940195,
+    "tolerance": 0.02,
+    "passed": true
+  },
+  "leave_one_subject_out": {
+    "description": "leave-one-subject-out",
+    "outer_groups": "subject_id",
+    "inner_groups": "subject_id",
+    "models": {
+      "majority": {
+        "n_folds": 31,
+        "mean_per_fold_pr_auc": 0.3384176433232462,
+        "sd_per_fold_pr_auc": 0.1470852392894824,
+        "mean_per_fold_base_rate": 0.3384176433232462,
+        "mean_per_fold_false_f1": 0.0,
+        "pooled": {
+          "pr_auc": 0.31343283582089554,
+          "false_f1": 0.0,
+          "false_precision": 0.0,
+          "false_recall": 0.0,
+          "accuracy": 0.6865671641791045,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.40707964601769914,
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 945,
+            "tn": 2070
+          },
+          "precision_undefined": true
+        },
+        "pooled_base_rate": 0.31343283582089554
+      },
+      "length_only": {
+        "n_folds": 31,
+        "mean_per_fold_pr_auc": 0.4648700386391062,
+        "sd_per_fold_pr_auc": 0.2154794762874607,
+        "mean_per_fold_base_rate": 0.3384176433232462,
+        "mean_per_fold_false_f1": 0.46245663327934217,
+        "pooled": {
+          "pr_auc": 0.37752694309744594,
+          "false_f1": 0.463595839524517,
+          "false_precision": 0.32231404958677684,
+          "false_recall": 0.8253968253968254,
+          "accuracy": 0.4013266998341625,
+          "balanced_accuracy": 0.5165631469979296,
+          "macro_f1": 0.3931487640399321,
+          "counts": {
+            "tp": 780,
+            "fp": 1640,
+            "fn": 165,
+            "tn": 430
+          },
+          "precision_undefined": false
+        },
+        "pooled_base_rate": 0.31343283582089554,
+        "C_choice": {
+          "counts": {
+            "1e-05": 0,
+            "0.0001": 0,
+            "0.001": 1,
+            "0.01": 0,
+            "0.1": 2,
+            "1": 9,
+            "10": 13,
+            "100": 6
+          },
+          "n_at_lowest": 0,
+          "n_at_highest": 6,
+          "share_at_edge": 0.1935483870967742,
+          "edge_warning": false
+        }
+      },
+      "tfidf_lr": {
+        "n_folds": 31,
+        "mean_per_fold_pr_auc": 0.5573093562683403,
+        "sd_per_fold_pr_auc": 0.2031591145042906,
+        "mean_per_fold_base_rate": 0.3384176433232462,
+        "mean_per_fold_false_f1": 0.5054489974520404,
+        "pooled": {
+          "pr_auc": 0.5408788017245476,
+          "false_f1": 0.5362318840579711,
+          "false_precision": 0.4327485380116959,
+          "false_recall": 0.7047619047619048,
+          "accuracy": 0.6179104477611941,
+          "balanced_accuracy": 0.6415113871635612,
+          "macro_f1": 0.6056793938056353,
+          "counts": {
+            "tp": 666,
+            "fp": 873,
+            "fn": 279,
+            "tn": 1197
+          },
+          "precision_undefined": false
+        },
+        "pooled_base_rate": 0.31343283582089554,
+        "C_choice": {
+          "counts": {
+            "1e-05": 0,
+            "0.0001": 0,
+            "0.001": 0,
+            "0.01": 0,
+            "0.1": 0,
+            "1": 31,
+            "10": 0,
+            "100": 0
+          },
+          "n_at_lowest": 0,
+          "n_at_highest": 0,
+          "share_at_edge": 0.0,
+          "edge_warning": false
+        }
+      }
+    },
+    "paired_per_fold_pr_auc": {
+      "tfidf_lr_minus_length_only": {
+        "mean": 0.09243931762923394,
+        "sd": 0.15531944676009954,
+        "ci95": [
+          0.04092791074497709,
+          0.14698027521215914
+        ],
+        "n_folds": 31,
+        "n_folds_a_ahead": 21,
+        "n_folds_tied": 1,
+        "n_clusters": 31
+      },
+      "tfidf_lr_minus_majority": {
+        "mean": 0.218891712945094,
+        "sd": 0.1260629184525262,
+        "ci95": [
+          0.17695412775835323,
+          0.2617930729459555
+        ],
+        "n_folds": 31,
+        "n_folds_a_ahead": 30,
+        "n_folds_tied": 0,
+        "n_clusters": 31
+      }
+    },
+    "smallest_folds": [
+      {
+        "fold": "28",
+        "subject_id": "28",
+        "hearing_ids": "32",
+        "n": 11,
+        "n_false": 2,
+        "base_rate": 0.18181818181818182
+      },
+      {
+        "fold": "10",
+        "subject_id": "10",
+        "hearing_ids": "11",
+        "n": 13,
+        "n_false": 8,
+        "base_rate": 0.6153846153846154
+      },
+      {
+        "fold": "18",
+        "subject_id": "18",
+        "hearing_ids": "21",
+        "n": 21,
+        "n_false": 7,
+        "base_rate": 0.3333333333333333
+      },
+      {
+        "fold": "23",
+        "subject_id": "23",
+        "hearing_ids": "26",
+        "n": 24,
+        "n_false": 12,
+        "base_rate": 0.5
+      },
+      {
+        "fold": "03",
+        "subject_id": "03",
+        "hearing_ids": "03",
+        "n": 27,
+        "n_false": 11,
+        "base_rate": 0.4074074074074074
+      }
+    ]
+  },
+  "leave_one_hearing_out": {
+    "description": "leave-one-hearing-out",
+    "outer_groups": "hearing_id",
+    "inner_groups": "hearing_id",
+    "models": {
+      "majority": {
+        "n_folds": 35,
+        "mean_per_fold_pr_auc": 0.33732742432878415,
+        "sd_per_fold_pr_auc": 0.14782764295106685,
+        "mean_per_fold_base_rate": 0.33732742432878415,
+        "mean_per_fold_false_f1": 0.0,
+        "pooled": {
+          "pr_auc": 0.31343283582089554,
+          "false_f1": 0.0,
+          "false_precision": 0.0,
+          "false_recall": 0.0,
+          "accuracy": 0.6865671641791045,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.40707964601769914,
+          "counts": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 945,
+            "tn": 2070
+          },
+          "precision_undefined": true
+        },
+        "pooled_base_rate": 0.31343283582089554
+      },
+      "length_only": {
+        "n_folds": 35,
+        "mean_per_fold_pr_auc": 0.45657415486052205,
+        "sd_per_fold_pr_auc": 0.21103705096583547,
+        "mean_per_fold_base_rate": 0.33732742432878415,
+        "mean_per_fold_false_f1": 0.46413156707742786,
+        "pooled": {
+          "pr_auc": 0.3823399628472376,
+          "false_f1": 0.45698630136986296,
+          "false_precision": 0.30831792975970423,
+          "false_recall": 0.8825396825396825,
+          "accuracy": 0.34262023217247095,
+          "balanced_accuracy": 0.48933747412008277,
+          "macro_f1": 0.3121065960630828,
+          "counts": {
+            "tp": 834,
+            "fp": 1871,
+            "fn": 111,
+            "tn": 199
+          },
+          "precision_undefined": false
+        },
+        "pooled_base_rate": 0.31343283582089554,
+        "C_choice": {
+          "counts": {
+            "1e-05": 0,
+            "0.0001": 0,
+            "0.001": 0,
+            "0.01": 0,
+            "0.1": 9,
+            "1": 6,
+            "10": 12,
+            "100": 8
+          },
+          "n_at_lowest": 0,
+          "n_at_highest": 8,
+          "share_at_edge": 0.22857142857142856,
+          "edge_warning": false
+        }
+      },
+      "tfidf_lr": {
+        "n_folds": 35,
+        "mean_per_fold_pr_auc": 0.5715439171039177,
+        "sd_per_fold_pr_auc": 0.2007829329690982,
+        "mean_per_fold_base_rate": 0.33732742432878415,
+        "mean_per_fold_false_f1": 0.499291697129164,
+        "pooled": {
+          "pr_auc": 0.5443443333416266,
+          "false_f1": 0.5367858610768599,
+          "false_precision": 0.4388440860215054,
+          "false_recall": 0.691005291005291,
+          "accuracy": 0.6262023217247098,
+          "balanced_accuracy": 0.6438118242466069,
+          "macro_f1": 0.6117346041553329,
+          "counts": {
+            "tp": 653,
+            "fp": 835,
+            "fn": 292,
+            "tn": 1235
+          },
+          "precision_undefined": false
+        },
+        "pooled_base_rate": 0.31343283582089554,
+        "C_choice": {
+          "counts": {
+            "1e-05": 0,
+            "0.0001": 0,
+            "0.001": 0,
+            "0.01": 0,
+            "0.1": 0,
+            "1": 35,
+            "10": 0,
+            "100": 0
+          },
+          "n_at_lowest": 0,
+          "n_at_highest": 0,
+          "share_at_edge": 0.0,
+          "edge_warning": false
+        }
+      }
+    },
+    "paired_per_fold_pr_auc": {
+      "tfidf_lr_minus_length_only": {
+        "mean": 0.11496976224339553,
+        "sd": 0.16449295933379096,
+        "ci95": [
+          0.05584078400882402,
+          0.17205751413454928
+        ],
+        "n_folds": 35,
+        "n_folds_a_ahead": 25,
+        "n_folds_tied": 1,
+        "n_clusters": 31
+      },
+      "tfidf_lr_minus_majority": {
+        "mean": 0.2342164927751334,
+        "sd": 0.12881311938482853,
+        "ci95": [
+          0.1900249965426595,
+          0.27685840598097755
+        ],
+        "n_folds": 35,
+        "n_folds_a_ahead": 34,
+        "n_folds_tied": 0,
+        "n_clusters": 31
+      }
+    },
+    "smallest_folds": [
+      {
+        "fold": "32",
+        "subject_id": "28",
+        "hearing_ids": "32",
+        "n": 11,
+        "n_false": 2,
+        "base_rate": 0.18181818181818182
+      },
+      {
+        "fold": "11",
+        "subject_id": "10",
+        "hearing_ids": "11",
+        "n": 13,
+        "n_false": 8,
+        "base_rate": 0.6153846153846154
+      },
+      {
+        "fold": "21",
+        "subject_id": "18",
+        "hearing_ids": "21",
+        "n": 21,
+        "n_false": 7,
+        "base_rate": 0.3333333333333333
+      },
+      {
+        "fold": "26",
+        "subject_id": "23",
+        "hearing_ids": "26",
+        "n": 24,
+        "n_false": 12,
+        "base_rate": 0.5
+      },
+      {
+        "fold": "03",
+        "subject_id": "03",
+        "hearing_ids": "03",
+        "n": 27,
+        "n_false": 11,
+        "base_rate": 0.4074074074074074
+      }
+    ]
+  },
+  "robustness_no_uncertain": {
+    "note": "ROBUSTNESS run: 'uncertain' removed from training and test; target false vs true; leave-one-subject-out; TF-IDF + LR only",
+    "n_folds": 31,
+    "mean_per_fold_pr_auc": 0.7007517918611847,
+    "sd_per_fold_pr_auc": 0.20333560726798294,
+    "mean_per_fold_base_rate": 0.4528299461356007,
+    "mean_per_fold_false_f1": 0.617885036852879,
+    "pooled": {
+      "pr_auc": 0.7377197476329711,
+      "false_f1": 0.6755597903763697,
+      "false_precision": 0.6143847487001733,
+      "false_recall": 0.7502645502645503,
+      "accuracy": 0.6828132277596647,
+      "balanced_accuracy": 0.6900241220540722,
+      "macro_f1": 0.6826546104501439,
+      "counts": {
+        "tp": 709,
+        "fp": 445,
+        "fn": 236,
+        "tn": 757
+      },
+      "precision_undefined": false
+    },
+    "pooled_base_rate": 0.44014904517931996,
+    "C_choice": {
+      "counts": {
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0,
+        "0.01": 0,
+        "0.1": 0,
+        "1": 31,
+        "10": 0,
+        "100": 0
+      },
+      "n_at_lowest": 0,
+      "n_at_highest": 0,
+      "share_at_edge": 0.0,
+      "edge_warning": false
+    },
+    "n_utterances": 2147,
+    "n_false": 945
+  },
+  "warnings": [
+    "shuffled/tfidf_lr: C at an edge of the grid in 18 (lowest) + 5 (highest) of 31 folds"
+  ]
+}

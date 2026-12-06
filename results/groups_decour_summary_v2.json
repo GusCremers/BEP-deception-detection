@@ -1,0 +1,595 @@
+{
+  "experiment": "EXP-03b feature groups (tier 2)",
+  "dataset": "decour",
+  "git": {
+    "commit": "e216c49dec10c715d2498b3df1ba16c5ee539e05",
+    "uncommitted_tracked_changes": []
+  },
+  "settings": {
+    "seed": 42,
+    "C_grid": [
+      1e-05,
+      0.0001,
+      0.001,
+      0.01,
+      0.1,
+      1,
+      10,
+      100
+    ],
+    "outer_cv": "leave-one-group-out by subject (31 folds)",
+    "inner_cv": "GroupKFold(5) by the same group, C by average precision",
+    "threshold": "max positive-class F1 on inner out-of-fold scores",
+    "encoding": "numeric and 0/1 group features: one StandardScaler; categorical: OneHotEncoder(handle_unknown='ignore'); both fit on the training fold only",
+    "tfidf_lr": "[('tfidf', TfidfVectorizer(min_df=2, ngram_range=(1, 2), sublinear_tf=True)), ('lr', LogisticRegression(class_weight='balanced', max_iter=1000, random_state=42,\n                   solver='liblinear'))]",
+    "bootstrap": "2000 resamples of folds (seed 42), percentile 95% CI",
+    "bins": "position 1-5, 6-20, 21-50, >= 51",
+    "position": "exchange_index",
+    "bin_fold_skip_rule": "skip a fold in a bin / third with fewer than 2 positives or no negatives there; the no-skill reference uses the same folds",
+    "context_sep": "CTX-sep: context window (same as CTX) in its own TfidfVectorizer (same settings, fit on the training fold), stacked as [target | context]; empty context = all-zero row"
+  },
+  "versions": {
+    "python": "3.10.9",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2"
+  },
+  "data": {
+    "n_rows": 3015,
+    "n_pos": 945,
+    "base_rate": 0.31343283582089554,
+    "n_folds": 31,
+    "n_units": 35,
+    "n_units_left_out_of_thirds": 0,
+    "n_rows_left_out_of_thirds": 0
+  },
+  "checks": [
+    {
+      "check": "earlier_own_at_least_3",
+      "found": 0.9651741293532339,
+      "expected": 0.965,
+      "tolerance": 0.001,
+      "passed": true
+    },
+    {
+      "check": "earlier_own_at_least_5",
+      "found": 0.9419568822553898,
+      "expected": 0.942,
+      "tolerance": 0.001,
+      "passed": true
+    },
+    {
+      "check": "question_turn_in_context",
+      "found": 1.0,
+      "expected": 1.0,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "check": "baseline_per_fold_pr_auc_max_abs_diff_vs_baseline_script",
+      "found": 5.551115123125783e-17,
+      "expected": 0.0,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "check": "same_rows_and_folds_for_every_model",
+      "found": 1.0,
+      "expected": 1.0,
+      "tolerance": 0.0,
+      "passed": true
+    }
+  ],
+  "feature_means": {
+    "is_question": 0.05107794361525705,
+    "n_context_questions": 1.644112769485904,
+    "has_reply": 0.9890547263681592,
+    "reply_is_question": 0.7661691542288557,
+    "reply_length": 2.5987559457592018,
+    "log_position": 3.433928250161151,
+    "deviation_m3": -0.022211773732368253,
+    "few_history_m3": 0.03482587064676617,
+    "deviation_m5": -0.024146062138496783,
+    "few_history_m5": 0.05804311774461028
+  },
+  "questioner_role_counts": {
+    "prosecutor": 1270,
+    "judge": 1211,
+    "lawyer": 461,
+    "other": 73
+  },
+  "models": {
+    "baseline": {
+      "features": {
+        "text": "text",
+        "context": null,
+        "numeric": [],
+        "categorical": []
+      },
+      "mean_per_fold_pr_auc": 0.5573093562683403,
+      "sd_per_fold_pr_auc": 0.2031591145042906,
+      "pooled_pr_auc": 0.5408788017245476,
+      "pooled_f1": 0.5362318840579711,
+      "C_counts": {
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0,
+        "0.01": 0,
+        "0.1": 0,
+        "1": 31,
+        "10": 0,
+        "100": 0
+      },
+      "runtime_s": 32.1312030000845
+    },
+    "CTX": {
+      "features": {
+        "text": "text_ctx",
+        "context": null,
+        "numeric": [],
+        "categorical": []
+      },
+      "mean_per_fold_pr_auc": 0.45803858785071827,
+      "sd_per_fold_pr_auc": 0.18494284572365371,
+      "pooled_pr_auc": 0.4088689514069135,
+      "pooled_f1": 0.4908424908424908,
+      "C_counts": {
+        "1e-05": 6,
+        "0.0001": 0,
+        "0.001": 0,
+        "0.01": 0,
+        "0.1": 2,
+        "1": 19,
+        "10": 4,
+        "100": 0
+      },
+      "runtime_s": 128.13780659995973,
+      "vs_baseline": {
+        "mean": -0.09927076841762188,
+        "sd": 0.12128692671355142,
+        "ci95": [
+          -0.14493615193452458,
+          -0.05960321020937162
+        ],
+        "n_folds": 31,
+        "n_folds_a_ahead": 9,
+        "n_folds_tied": 0,
+        "n_clusters": 31,
+        "verdict": "hurts"
+      }
+    },
+    "QST": {
+      "features": {
+        "text": "text",
+        "context": null,
+        "numeric": [
+          "is_question",
+          "n_context_questions"
+        ],
+        "categorical": []
+      },
+      "mean_per_fold_pr_auc": 0.5565711435439649,
+      "sd_per_fold_pr_auc": 0.20234954110204414,
+      "pooled_pr_auc": 0.5376726252029568,
+      "pooled_f1": 0.5271629778672032,
+      "C_counts": {
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0,
+        "0.01": 0,
+        "0.1": 0,
+        "1": 31,
+        "10": 0,
+        "100": 0
+      },
+      "runtime_s": 34.885889400029555,
+      "vs_baseline": {
+        "mean": -0.0007382127243754357,
+        "sd": 0.022643434818273928,
+        "ci95": [
+          -0.007848918203272019,
+          0.007949489950019989
+        ],
+        "n_folds": 31,
+        "n_folds_a_ahead": 11,
+        "n_folds_tied": 2,
+        "n_clusters": 31,
+        "verdict": "no clear answer"
+      }
+    },
+    "LIS": {
+      "features": {
+        "text": "text",
+        "context": null,
+        "numeric": [
+          "has_reply",
+          "reply_is_question",
+          "reply_length"
+        ],
+        "categorical": []
+      },
+      "mean_per_fold_pr_auc": 0.5498487614178147,
+      "sd_per_fold_pr_auc": 0.19850753070352764,
+      "pooled_pr_auc": 0.5407437350633797,
+      "pooled_f1": 0.5412064570943076,
+      "C_counts": {
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0,
+        "0.01": 0,
+        "0.1": 0,
+        "1": 31,
+        "10": 0,
+        "100": 0
+      },
+      "runtime_s": 34.806511399918236,
+      "vs_baseline": {
+        "mean": -0.007460594850525408,
+        "sd": 0.03542485372759933,
+        "ci95": [
+          -0.020718292959825534,
+          0.003616021151404214
+        ],
+        "n_folds": 31,
+        "n_folds_a_ahead": 15,
+        "n_folds_tied": 0,
+        "n_clusters": 31,
+        "verdict": "no clear answer"
+      }
+    },
+    "POS": {
+      "features": {
+        "text": "text",
+        "context": null,
+        "numeric": [
+          "log_position"
+        ],
+        "categorical": [
+          "questioner_role"
+        ]
+      },
+      "mean_per_fold_pr_auc": 0.5546610631486855,
+      "sd_per_fold_pr_auc": 0.20063549492857105,
+      "pooled_pr_auc": 0.5428620761746501,
+      "pooled_f1": 0.5336637752994631,
+      "C_counts": {
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0,
+        "0.01": 0,
+        "0.1": 0,
+        "1": 31,
+        "10": 0,
+        "100": 0
+      },
+      "runtime_s": 35.33411830000114,
+      "vs_baseline": {
+        "mean": -0.0026482931196547712,
+        "sd": 0.019695351086723455,
+        "ci95": [
+          -0.009622379687074665,
+          0.00405452656727799
+        ],
+        "n_folds": 31,
+        "n_folds_a_ahead": 12,
+        "n_folds_tied": 3,
+        "n_clusters": 31,
+        "verdict": "no clear answer"
+      }
+    },
+    "DEV": {
+      "features": {
+        "text": "text",
+        "context": null,
+        "numeric": [
+          "deviation_m3",
+          "few_history_m3"
+        ],
+        "categorical": []
+      },
+      "mean_per_fold_pr_auc": 0.565162252668102,
+      "sd_per_fold_pr_auc": 0.2157143555188564,
+      "pooled_pr_auc": 0.5399394943694824,
+      "pooled_f1": 0.5462114904246461,
+      "C_counts": {
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0,
+        "0.01": 0,
+        "0.1": 0,
+        "1": 31,
+        "10": 0,
+        "100": 0
+      },
+      "runtime_s": 34.13768259994686,
+      "vs_baseline": {
+        "mean": 0.00785289639976191,
+        "sd": 0.03505506263691778,
+        "ci95": [
+          -0.004107778123128314,
+          0.01976877771027997
+        ],
+        "n_folds": 31,
+        "n_folds_a_ahead": 18,
+        "n_folds_tied": 1,
+        "n_clusters": 31,
+        "verdict": "no clear answer"
+      }
+    },
+    "ALL": {
+      "features": {
+        "text": "text_ctx",
+        "context": null,
+        "numeric": [
+          "is_question",
+          "n_context_questions",
+          "has_reply",
+          "reply_is_question",
+          "reply_length",
+          "log_position",
+          "deviation_m3",
+          "few_history_m3"
+        ],
+        "categorical": [
+          "questioner_role"
+        ]
+      },
+      "mean_per_fold_pr_auc": 0.47781655428506914,
+      "sd_per_fold_pr_auc": 0.19818372408440235,
+      "pooled_pr_auc": 0.41136328428701463,
+      "pooled_f1": 0.4961636828644501,
+      "C_counts": {
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0,
+        "0.01": 0,
+        "0.1": 0,
+        "1": 0,
+        "10": 23,
+        "100": 8
+      },
+      "runtime_s": 157.13292849995196,
+      "vs_baseline": {
+        "mean": -0.07949280198327105,
+        "sd": 0.13214469195381964,
+        "ci95": [
+          -0.12422187736298289,
+          -0.0335596629218243
+        ],
+        "n_folds": 31,
+        "n_folds_a_ahead": 8,
+        "n_folds_tied": 0,
+        "n_clusters": 31,
+        "verdict": "hurts"
+      }
+    },
+    "DEV_m5": {
+      "features": {
+        "text": "text",
+        "context": null,
+        "numeric": [
+          "deviation_m5",
+          "few_history_m5"
+        ],
+        "categorical": []
+      },
+      "mean_per_fold_pr_auc": 0.573665867259681,
+      "sd_per_fold_pr_auc": 0.2176813486353372,
+      "pooled_pr_auc": 0.5433993566365827,
+      "pooled_f1": 0.5478991596638656,
+      "C_counts": {
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0,
+        "0.01": 0,
+        "0.1": 0,
+        "1": 31,
+        "10": 0,
+        "100": 0
+      },
+      "runtime_s": 33.92214190005325,
+      "vs_baseline": {
+        "mean": 0.016356510991340913,
+        "sd": 0.04082509982963082,
+        "ci95": [
+          0.002325817785434967,
+          0.030124752906164412
+        ],
+        "n_folds": 31,
+        "n_folds_a_ahead": 19,
+        "n_folds_tied": 0,
+        "n_clusters": 31,
+        "verdict": "helps"
+      }
+    },
+    "ALL_m5": {
+      "features": {
+        "text": "text_ctx",
+        "context": null,
+        "numeric": [
+          "is_question",
+          "n_context_questions",
+          "has_reply",
+          "reply_is_question",
+          "reply_length",
+          "log_position",
+          "deviation_m5",
+          "few_history_m5"
+        ],
+        "categorical": [
+          "questioner_role"
+        ]
+      },
+      "mean_per_fold_pr_auc": 0.48173690662979435,
+      "sd_per_fold_pr_auc": 0.19257784434023117,
+      "pooled_pr_auc": 0.4317910762157021,
+      "pooled_f1": 0.5017355632691701,
+      "C_counts": {
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0,
+        "0.01": 0,
+        "0.1": 0,
+        "1": 1,
+        "10": 11,
+        "100": 19
+      },
+      "runtime_s": 159.28015050000977,
+      "vs_baseline": {
+        "mean": -0.07557244963854584,
+        "sd": 0.12220368959757591,
+        "ci95": [
+          -0.11878099897405271,
+          -0.03403435908292746
+        ],
+        "n_folds": 31,
+        "n_folds_a_ahead": 9,
+        "n_folds_tied": 0,
+        "n_clusters": 31,
+        "verdict": "hurts"
+      }
+    },
+    "CTX-sep": {
+      "label": "EXPLORATORY (post hoc)",
+      "features": {
+        "text": "text",
+        "context": "context_text",
+        "numeric": [],
+        "categorical": []
+      },
+      "mean_per_fold_pr_auc": 0.564770993575067,
+      "sd_per_fold_pr_auc": 0.21578092178386746,
+      "pooled_pr_auc": 0.5505802184096926,
+      "pooled_f1": 0.5433430111986728,
+      "C_counts": {
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0,
+        "0.01": 0,
+        "0.1": 0,
+        "1": 31,
+        "10": 0,
+        "100": 0
+      },
+      "runtime_s": 136.49048499995843,
+      "vs_baseline": {
+        "mean": 0.007461637306726839,
+        "sd": 0.051001266126700195,
+        "ci95": [
+          -0.010504405005518984,
+          0.026192627179458597
+        ],
+        "n_folds": 31,
+        "n_folds_a_ahead": 17,
+        "n_folds_tied": 0,
+        "n_clusters": 31,
+        "verdict": "no clear answer"
+      }
+    },
+    "ALL-sep": {
+      "label": "EXPLORATORY (post hoc)",
+      "features": {
+        "text": "text",
+        "context": "context_text",
+        "numeric": [
+          "is_question",
+          "n_context_questions",
+          "has_reply",
+          "reply_is_question",
+          "reply_length",
+          "log_position",
+          "deviation_m3",
+          "few_history_m3"
+        ],
+        "categorical": [
+          "questioner_role"
+        ]
+      },
+      "mean_per_fold_pr_auc": 0.5574003812177907,
+      "sd_per_fold_pr_auc": 0.21939184329044234,
+      "pooled_pr_auc": 0.5470325696888844,
+      "pooled_f1": 0.5419411506368028,
+      "C_counts": {
+        "1e-05": 0,
+        "0.0001": 0,
+        "0.001": 0,
+        "0.01": 0,
+        "0.1": 0,
+        "1": 31,
+        "10": 0,
+        "100": 0
+      },
+      "runtime_s": 164.65204150008503,
+      "vs_baseline": {
+        "mean": 9.102494945057689e-05,
+        "sd": 0.07311782671482579,
+        "ci95": [
+          -0.0274762522602638,
+          0.02497562586001493
+        ],
+        "n_folds": 31,
+        "n_folds_a_ahead": 18,
+        "n_folds_tied": 0,
+        "n_clusters": 31,
+        "verdict": "no clear answer"
+      }
+    }
+  },
+  "best_group_vs_all": {
+    "label": "EXPLORATORY",
+    "best_group": "DEV",
+    "all_minus_best": {
+      "mean": -0.08734569838303298,
+      "sd": 0.1196874546682366,
+      "ci95": [
+        -0.12797164253521584,
+        -0.04507092867539469
+      ],
+      "n_folds": 31,
+      "n_folds_a_ahead": 6,
+      "n_folds_tied": 0,
+      "n_clusters": 31,
+      "verdict": "hurts"
+    },
+    "all_sep_minus_best": {
+      "mean": -0.007761871450311332,
+      "sd": 0.054468207243845185,
+      "ci95": [
+        -0.028490719230449095,
+        0.010247375756909075
+      ],
+      "n_folds": 31,
+      "n_folds_a_ahead": 14,
+      "n_folds_tied": 0,
+      "n_clusters": 31,
+      "verdict": "no clear answer"
+    }
+  },
+  "ctx_sep_vs_ctx": {
+    "label": "EXPLORATORY (post hoc)",
+    "ctx_sep_minus_ctx": {
+      "mean": 0.10673240572434871,
+      "sd": 0.10472724220378302,
+      "ci95": [
+        0.07136077170922031,
+        0.142896013088779
+      ],
+      "n_folds": 31,
+      "n_folds_a_ahead": 27,
+      "n_folds_tied": 0,
+      "n_clusters": 31,
+      "verdict": "helps"
+    }
+  },
+  "no_skill_mean_per_fold_pr_auc_random_scores": 0.3811686907154541,
+  "notes": [
+    "LIS uses the reply, i.e. information AFTER the target message: not usable for real-time detection.",
+    "DEV_m5 / ALL_m5: robustness E (deviation needs m = 5 earlier ones).",
+    "CTX-sep / ALL-sep: EXPLORATORY, added post hoc."
+  ],
+  "warnings": [
+    "ALL: C at an edge of the grid in 0 (lowest) + 8 (highest) of 31 folds",
+    "ALL_m5: C at an edge of the grid in 0 (lowest) + 19 (highest) of 31 folds"
+  ],
+  "runtime_s": 975.673643300077
+}
