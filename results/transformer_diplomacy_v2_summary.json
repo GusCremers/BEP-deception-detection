@@ -1,0 +1,188 @@
+{
+  "experiment": "EXP-05b fine-tuned transformers (tier 3)",
+  "dataset": "diplomacy",
+  "git": {
+    "commit": "d1fdedee67bfeec1ae91fb7de16fd6753d4312d8",
+    "uncommitted_tracked_changes": []
+  },
+  "settings": {
+    "model": "microsoft/deberta-v3-base",
+    "conditions": "noctx = target only; ctx = (target, CTX-sep context)",
+    "max_length": 256,
+    "truncation": "target never cut; context cut from its oldest end",
+    "epochs": "up to 4; the epoch with the highest validation average precision is kept",
+    "batch_size": 16,
+    "learning_rate": 1e-05,
+    "weight_decay": 0.01,
+    "warmup_share": 0.1,
+    "max_grad_norm": 1.0,
+    "loss": "cross-entropy with balanced class weights of the training part",
+    "fp16": true,
+    "training_seed": 42,
+    "validation": "GroupShuffleSplit(test_size=0.15, seed 42) of the training groups, used only to choose the threshold maximising positive-class F1, the epoch and the collapse retries; the test group is never in it",
+    "collapse_rule": "validation scores of the chosen epoch with SD < 0.001 or fewer than 20 distinct values: retrain with training seed + 1000 (then + 2000), at most 2 retries, else keep the last run",
+    "bootstrap": "2000 resamples of folds (seed 42), percentile 95% CI"
+  },
+  "versions": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.20.2",
+    "scikit-learn": "1.6.1",
+    "gpu": "Tesla T4"
+  },
+  "data": {
+    "n_rows": 17289,
+    "n_pos": 887,
+    "base_rate": 0.051304297530221525,
+    "n_folds": 12
+  },
+  "checks": [
+    {
+      "check": "same_rows_labels_folds_as_exp03b",
+      "found": 1.0,
+      "expected": 1.0,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "check": "truncation_examples_target_whole_oldest_context_dropped",
+      "found": 1.0,
+      "expected": 1.0,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "check": "max_input_tokens_within_512_positions_of_both_models",
+      "found": 1.0,
+      "expected": 1.0,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "check": "every_row_scored_once_per_condition",
+      "found": 1.0,
+      "expected": 1.0,
+      "tolerance": 0.0,
+      "passed": true
+    },
+    {
+      "check": "tfidf_baseline_per_fold_pr_auc_equals_exp03b_file",
+      "found": 9.367506770274758e-17,
+      "expected": 0.0,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "check": "ctx_sep_per_fold_pr_auc_equals_exp03b_file",
+      "found": 9.367506770274758e-17,
+      "expected": 0.0,
+      "tolerance": 1e-09,
+      "passed": true
+    }
+  ],
+  "truncation": {
+    "pct_rows_context_truncated": 3.6844236219561575,
+    "pct_rows_target_alone_over_max_length": 0.0347041471455839,
+    "n_rows_empty_context": 246,
+    "max_input_tokens_noctx": 374,
+    "max_input_tokens_ctx": 374,
+    "mean_input_tokens_noctx": 27.150615998611833,
+    "mean_input_tokens_ctx": 99.11417664410897
+  },
+  "table_a": {
+    "tfidf_baseline": {
+      "mean_per_fold_pr_auc": 0.1116640136060124,
+      "pooled_pr_auc": 0.08341817452325506,
+      "f1": 0.1381110583768391,
+      "precision": 0.08746618575293057,
+      "recall": 0.32807215332581735,
+      "accuracy": 0.7899242292787322,
+      "balanced_accuracy": 0.5714863876005992,
+      "macro_f1": 0.5092478622143713,
+      "roc_auc": 0.6204142412857783
+    },
+    "ctx_sep": {
+      "mean_per_fold_pr_auc": 0.11219586171498751,
+      "pooled_pr_auc": 0.0912822609502604,
+      "f1": 0.1503957783641161,
+      "precision": 0.09817430244574578,
+      "recall": 0.32130777903043967,
+      "accuracy": 0.8137544103186998,
+      "balanced_accuracy": 0.5808465489469965,
+      "macro_f1": 0.5229047879737951,
+      "roc_auc": 0.5992841291524517
+    },
+    "noctx": {
+      "mean_per_fold_pr_auc": 0.09954974716662257,
+      "pooled_pr_auc": 0.07459952730230136,
+      "f1": 0.13705583756345177,
+      "precision": 0.08843760235833606,
+      "recall": 0.3043968432919955,
+      "accuracy": 0.8033431661750245,
+      "balanced_accuracy": 0.5673612066722141,
+      "macro_f1": 0.5130412682170676,
+      "roc_auc": 0.5712038856866659
+    },
+    "ctx": {
+      "mean_per_fold_pr_auc": 0.07990414436490964,
+      "pooled_pr_auc": 0.05463352676820226,
+      "f1": 0.09553158705701079,
+      "precision": 0.06573367260390162,
+      "recall": 0.17474633596392333,
+      "accuracy": 0.8302388802128521,
+      "balanced_accuracy": 0.5202167236459051,
+      "macro_f1": 0.5009301888944135,
+      "roc_auc": 0.5479943601345396
+    }
+  },
+  "table_b": {
+    "ctx_minus_noctx (MAIN)": {
+      "mean": -0.019645602801712944,
+      "sd": 0.03344045089625511,
+      "ci95": [
+        -0.039916751183345166,
+        -0.003614549321555208
+      ],
+      "n_folds": 12,
+      "n_folds_a_ahead": 4,
+      "n_folds_tied": 0,
+      "n_clusters": 12,
+      "verdict": "hurts"
+    },
+    "noctx_minus_tfidf_baseline": {
+      "mean": -0.01211426643938981,
+      "sd": 0.023658503757510864,
+      "ci95": [
+        -0.025762477068808822,
+        -0.00076574358622363
+      ],
+      "n_folds": 12,
+      "n_folds_a_ahead": 4,
+      "n_folds_tied": 0,
+      "n_clusters": 12,
+      "verdict": "hurts"
+    },
+    "ctx_minus_ctx_sep (EXPLORATORY)": {
+      "mean": -0.03229171735007786,
+      "sd": 0.04138382864438344,
+      "ci95": [
+        -0.056708606804908045,
+        -0.013613225581928446
+      ],
+      "n_folds": 12,
+      "n_folds_a_ahead": 2,
+      "n_folds_tied": 0,
+      "n_clusters": 12,
+      "verdict": "hurts"
+    }
+  },
+  "no_skill_mean_per_fold_pr_auc_random_scores": 0.061656207075571144,
+  "warnings": [
+    "ctx fold 5: predictions all one class"
+  ],
+  "minutes_per_fold": {
+    "ctx": 20.578807347731946,
+    "noctx": 11.005740436916668
+  },
+  "runtime_minutes_this_session": 194.79241547673334
+}

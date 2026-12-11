@@ -3,12 +3,17 @@
     python experiments/run_transformer.py test OUT_DIR           one fold per dataset, 1 epoch, label-shuffle check
     python experiments/run_transformer.py full OUT_DIR           all folds, 3 epochs
     python experiments/run_transformer.py seeds OUT_DIR DATASET  full run again with training seeds 43 and 44
+    python experiments/run_transformer.py v2 OUT_DIR [GAME]      EXP-05b, Diplomacy only; with GAME a pilot on that game
+    python experiments/run_transformer.py v2-seeds OUT_DIR       EXP-05b again with training seeds 43 and 44
+    add --fp32 to train without fp16 autocast
 
 Models: microsoft/deberta-v3-base (Diplomacy), dbmdz/bert-base-italian-cased (DECOUR).
 noctx = target text only; ctx = (target, context) with the context of CTX-sep in features/groups.py. The target is
 never truncated; the oldest context tokens are dropped to fit MAX_LENGTH. Folds and rows are the same as in
 experiments/run_groups.py (read from results/groups_<dataset>_oof_v2.csv). About 15% of the training groups are
 held out to choose the threshold. Finished folds are saved in OUT_DIR, so a restarted run skips them.
+v2 (EXP-05b) is the same with learning rate 1e-5 and the best of up to 4 epochs by validation average precision; a fold
+whose validation scores collapse (SD < 1e-3 or fewer than 20 distinct scores) is retrained with seed + 1000, + 2000.
 """
 import json
 import platform
@@ -43,8 +48,10 @@ MAX_LENGTH, BATCH_SIZE, EVAL_BATCH_SIZE = 256, 16, 64
 LEARNING_RATE, WEIGHT_DECAY, WARMUP_SHARE, MAX_GRAD_NORM = 2e-5, 0.01, 0.1, 1.0
 VAL_SHARE = 0.15
 ROBUSTNESS_SEEDS = [43, 44]
+V2_LEARNING_RATE, V2_MAX_EPOCHS = 1e-5, 4
+MIN_VAL_SD, MIN_VAL_DISTINCT, MAX_RETRIES, RETRY_SEED_STEP = 1e-3, 20, 2, 1000
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-FP16 = DEVICE.type == "cuda"
+FP16 = DEVICE.type == "cuda" and "--fp32" not in sys.argv
 GPU = torch.cuda.get_device_name(0) if FP16 else "cpu"
 transformers.logging.set_verbosity_error()  # hides the per-fold weight-loading report
 
@@ -79,8 +86,9 @@ def tier2_table(dataset, df):
     return tier2, tier2[keys].equals(df[keys].astype(str).reset_index(drop=True))
 
 
-def train(model_name, data, epochs, collate, seed):
-    """Fine-tune the pretrained model on data (rows with labels), class-weighted cross-entropy, linear warmup/decay."""
+def train(model_name, data, epochs, collate, seed, learning_rate):
+    """Fine-tune the pretrained model on data (rows with labels), class-weighted cross-entropy, linear warmup/decay.
+    Yields the model after each epoch."""
     set_seed(seed)
     # fp32 weights (the DeBERTa-v3 checkpoint is stored in fp16); fp16 only inside autocast
     model = AutoModelForSequenceClassification.from_pretrained(model_name, num_labels=2,
@@ -89,12 +97,12 @@ def train(model_name, data, epochs, collate, seed):
     weight = torch.tensor(compute_class_weight("balanced", classes=np.array([0, 1]), y=y), dtype=torch.float32,
                           device=DEVICE)
     loader = DataLoader(data, batch_size=BATCH_SIZE, shuffle=True, collate_fn=collate)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=LEARNING_RATE, weight_decay=WEIGHT_DECAY)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=WEIGHT_DECAY)
     steps = epochs * len(loader)
     scheduler = get_linear_schedule_with_warmup(optimizer, int(WARMUP_SHARE * steps), steps)
     scaler = torch.amp.GradScaler(enabled=FP16)
-    model.train()
     for _ in range(epochs):
+        model.train()
         for batch in loader:
             batch = batch.to(DEVICE)
             labels = batch.pop("labels")
@@ -108,7 +116,7 @@ def train(model_name, data, epochs, collate, seed):
             scaler.step(optimizer)
             scaler.update()
             scheduler.step()
-    return model
+        yield model
 
 
 @torch.no_grad()
@@ -123,22 +131,55 @@ def predict(model, data, collate):
     return torch.cat(probs).numpy()
 
 
-def fold_result(path, model_name, rows, y, groups, test_group, epochs, collate, seed):
+def best_epoch(model_name, fit_data, val_data, y_val, collate, seed):
+    """v2 training: the model of the epoch with the highest validation average precision (ties keep the earlier
+    epoch), its validation scores, and a log of this attempt with the collapse check on those scores."""
+    aps, best = [], None
+    for epoch, model in enumerate(train(model_name, fit_data, V2_MAX_EPOCHS, collate, seed, V2_LEARNING_RATE), 1):
+        scores = predict(model, val_data, collate)
+        aps.append(average_precision_score(y_val, scores))
+        if aps[-1] > max(aps[:-1], default=-1):
+            best = epoch, scores, {k: v.to("cpu", copy=True) for k, v in model.state_dict().items()}
+    epoch, scores, state = best
+    model.load_state_dict(state)
+    sd, distinct = float(scores.std()), len(np.unique(scores))
+    return model, scores, {"seed": seed, "val_ap_per_epoch": aps, "chosen_epoch": epoch, "val_sd": sd,
+                           "val_distinct": distinct, "collapsed": sd < MIN_VAL_SD or distinct < MIN_VAL_DISTINCT}
+
+
+def fold_result(path, model_name, rows, y, groups, test_group, epochs, collate, seed, v2=False):
     """Scores of one outer fold: train (training seed seed) on the training groups minus ~15% validation groups, choose
-    the F1 threshold on validation, score the test group. Read from path if this fold already ran, else written there."""
+    the F1 threshold on validation, score the test group. v2 chooses the epoch on validation and retrains a collapsed
+    fold. Read from path if this fold already ran, else written there."""
     if path.exists():
         return json.loads(path.read_text())
     start = time.perf_counter()
     train_idx, test_idx = np.flatnonzero(groups != test_group), np.flatnonzero(groups == test_group)
     split = GroupShuffleSplit(n_splits=1, test_size=VAL_SHARE, random_state=SEED)
     fit, val = (train_idx[i] for i in next(split.split(train_idx, groups=groups[train_idx])))
+    assert test_group not in set(groups[fit]) | set(groups[val]), f"fold {test_group}: test group in fit/validation"
     assert y[val].sum() > 0, f"fold {test_group}: no positives in the validation groups"
-    model = train(model_name, [{**rows[i], "labels": int(y[i])} for i in fit], epochs, collate, seed)
-    threshold = best_threshold(y[val], predict(model, [rows[i] for i in val], collate))
+    print(f"fold {test_group}: test group absent from fit ({len(fit)} rows) and validation ({len(val)} rows)")
+    fit_data, val_data = [{**rows[i], "labels": int(y[i])} for i in fit], [rows[i] for i in val]
+    extra = {}
+    if v2:
+        attempts = []
+        for retry in range(MAX_RETRIES + 1):
+            model, val_scores, attempt = best_epoch(model_name, fit_data, val_data, y[val], collate,
+                                                    seed + retry * RETRY_SEED_STEP)
+            attempts.append(attempt)
+            if not attempt["collapsed"]:
+                break
+        extra = {"attempts": attempts, "collapsed": attempts[-1]["collapsed"]}
+    else:
+        for model in train(model_name, fit_data, epochs, collate, seed, LEARNING_RATE):
+            pass
+        val_scores = predict(model, val_data, collate)
     result = {"group": str(test_group), "test_rows": test_idx.tolist(),
-              "scores": predict(model, [rows[i] for i in test_idx], collate).tolist(), "threshold": threshold,
+              "scores": predict(model, [rows[i] for i in test_idx], collate).tolist(),
+              "threshold": best_threshold(y[val], val_scores),
               "val_groups": " ".join(map(str, np.unique(groups[val]))), "n_fit": len(fit), "n_val": len(val),
-              "epochs": epochs, "gpu": GPU, "minutes": (time.perf_counter() - start) / 60}
+              "epochs": epochs, "fp16": FP16, "gpu": GPU, "minutes": (time.perf_counter() - start) / 60, **extra}
     path.with_suffix(".tmp").write_text(json.dumps(result))
     path.with_suffix(".tmp").replace(path)
     return result
@@ -148,10 +189,24 @@ def fold_row(result, y):
     """Per-fold metrics of a fold result against the labels y."""
     idx, scores = np.array(result["test_rows"]), np.array(result["scores"])
     pred = scores >= result["threshold"]
-    return {"group": result["group"], "n": len(idx), "n_pos": int(y[idx].sum()), "base_rate": y[idx].mean(),
-            "f1": f1_score(y[idx], pred, zero_division=0), "pr_auc": average_precision_score(y[idx], scores),
-            "share_pred_pos": pred.mean(), **{k: result[k] for k in ["threshold", "val_groups", "n_fit", "n_val",
-                                                                     "epochs", "gpu", "minutes"]}}
+    row = {"group": result["group"], "n": len(idx), "n_pos": int(y[idx].sum()), "base_rate": y[idx].mean(),
+           "f1": f1_score(y[idx], pred, zero_division=0), "pr_auc": average_precision_score(y[idx], scores),
+           "share_pred_pos": pred.mean(), **{k: result[k] for k in ["threshold", "val_groups", "n_fit", "n_val",
+                                                                    "epochs", "gpu", "minutes"]}}
+    if "attempts" in result:
+        last = result["attempts"][-1]
+        row.update(chosen_epoch=last["chosen_epoch"], val_ap=last["val_ap_per_epoch"][last["chosen_epoch"] - 1],
+                   val_sd=last["val_sd"], val_distinct=last["val_distinct"], n_retries=len(result["attempts"]) - 1,
+                   collapsed=result["collapsed"], test_sd=scores.std(), test_distinct=len(np.unique(scores)))
+    return row
+
+
+def validation_log(result):
+    """One line per training attempt of a v2 fold: validation AP per epoch, chosen epoch, collapse check."""
+    return "".join(f"\n    seed {a['seed']}: validation AP per epoch "
+                   f"{' '.join(f'{ap:.3f}' for ap in a['val_ap_per_epoch'])} -> epoch {a['chosen_epoch']} | "
+                   f"validation SD {a['val_sd']:.2e}, {a['val_distinct']} distinct"
+                   f"{' | COLLAPSED' if a['collapsed'] else ''}" for a in result.get("attempts", []))
 
 
 def per_fold_pr_auc(y, scores, fold_ids):
@@ -209,16 +264,17 @@ def analyse(dataset, tier2, y, results, checks):
          expected_random_pr_auc(y, fold_ids)}
 
 
-def run(dataset, mode, out, seed=SEED):
-    """Train or read every fold of the mode; the full mode then writes the result files (named _seed<seed> for a
-    robustness seed)."""
+def run(dataset, mode, out, seed=SEED, v2=False, game=None):
+    """Train or read every fold of the mode (pilot: only the fold of game, test scores not shown); the full mode then
+    writes the result files (named _v2 for v2 and _seed<seed> for a robustness seed)."""
     start, git = time.perf_counter(), git_state()
-    tag = "" if seed == SEED else f"_seed{seed}"
+    tag = ("_v2" if v2 else "") + ("" if seed == SEED else f"_seed{seed}")
+    epochs = V2_MAX_EPOCHS if v2 else EPOCHS[mode]
     paths = {kind: out / f"transformer_{dataset}{tag}_{kind}.{'json' if kind == 'summary' else 'csv'}"
              for kind in ["oof", "per_fold", "bins", "thirds", "summary"]}
     if mode == "full" and any(p.exists() for p in paths.values()):
         raise SystemExit(f"results for {dataset}{tag} already exist in {out}; not overwriting")
-    print(f"\n######## {dataset} | {mode} | training seed {seed} | {GPU} | fp16 {FP16} ########", flush=True)
+    print(f"\n######## {dataset}{tag} | {mode} | training seed {seed} | {GPU} | fp16 {FP16} ########", flush=True)
     df, turns = load(dataset)
     context = build_context(df, dataset, turns).context_text
     tier2, same_rows = tier2_table(dataset, df)
@@ -240,25 +296,31 @@ def run(dataset, mode, out, seed=SEED):
     print(json.dumps(truncation, indent=1))
 
     y, groups = df.y.to_numpy(), df.fold.to_numpy()
-    folds = np.unique(groups)[:1] if mode == "test" else np.unique(groups)
+    folds = {"test": np.unique(groups)[:1], "pilot": [g for g in np.unique(groups) if str(g) == game]}.get(
+        mode, np.unique(groups))
+    assert len(folds), f"no game {game}"
     collate = DataCollatorWithPadding(tok)
     out.mkdir(parents=True, exist_ok=True)
     results = {c: [] for c in CONDITIONS}
     for c in CONDITIONS:
         for g in folds:
-            r = fold_result(out / f"{dataset}{tag}_{c}_{g}.json", MODELS[dataset], rows[c], y, groups, g,
-                            EPOCHS[mode], collate, seed)
+            r = fold_result(out / f"{dataset}{tag}_{c}_{g}.json", MODELS[dataset], rows[c], y, groups, g, epochs,
+                            collate, seed, v2)
             results[c].append(r)
             row = fold_row(r, y)
-            print(f"{dataset} {c:<5} fold {g}: n {row['n']} | PR-AUC {row['pr_auc']:.3f} (base rate "
-                  f"{row['base_rate']:.3f}) | F1 {row['f1']:.3f} | predicted positive {row['share_pred_pos']:.3f} | "
-                  f"{r['minutes']:.1f} min on {r['gpu']}", flush=True)
+            test = "" if mode == "pilot" else (
+                f" PR-AUC {row['pr_auc']:.3f} (base rate {row['base_rate']:.3f}) | F1 {row['f1']:.3f} | "
+                f"predicted positive {row['share_pred_pos']:.3f} |")
+            print(f"{dataset} {c:<5} fold {g}: n {row['n']} |{test} {r['minutes']:.1f} min on {r['gpu']}"
+                  f"{validation_log(r)}", flush=True)
+    if mode == "pilot":
+        return
     if mode == "test":
         report = {"truncation": truncation, "checks": checks,
                   "folds": [{**fold_row(r, y), "model": c} for c in CONDITIONS for r in results[c]]}
         if dataset == "decour":
             r = fold_result(out / f"{dataset}_noctx_{folds[0]}_labels_permuted_across_rows.json", MODELS[dataset],
-                            rows["noctx"], np.random.default_rng(SEED).permutation(y), groups, folds[0], EPOCHS[mode],
+                            rows["noctx"], np.random.default_rng(SEED).permutation(y), groups, folds[0], epochs,
                             collate, seed)
             test = groups == folds[0]
             report["label_shuffle"] = {**fold_row(r, y), "random_scores_pr_auc": expected_random_pr_auc(
@@ -270,15 +332,24 @@ def run(dataset, mode, out, seed=SEED):
     oof, per_fold, bins, thirds, analyses = analyse(dataset, tier2, y, results, checks)
     warnings = [f"{m} fold {r['group']}: predictions all one class" for m, f in per_fold.groupby("model")
                 for _, r in f.iterrows() if r.share_pred_pos in (0, 1)]
+    warnings += [f"{c} fold {r['group']}: validation scores still collapsed after {MAX_RETRIES} retries"
+                 for c in CONDITIONS for r in results[c] if r.get("collapsed")]
+    v2_settings = {
+        "epochs": f"up to {V2_MAX_EPOCHS}; the epoch with the highest validation average precision is kept",
+        "learning_rate": V2_LEARNING_RATE, "collapse_rule": f"validation scores of the chosen epoch with SD < "
+        f"{MIN_VAL_SD} or fewer than {MIN_VAL_DISTINCT} distinct values: retrain with training seed + "
+        f"{RETRY_SEED_STEP} (then + {2 * RETRY_SEED_STEP}), at most {MAX_RETRIES} retries, else keep the last run"}
     summary = {
-        "experiment": "EXP-05 fine-tuned transformers (tier 3)", "dataset": dataset, "git": git,
+        "experiment": f"EXP-05{'b' if v2 else ''} fine-tuned transformers (tier 3)", "dataset": dataset, "git": git,
         "settings": {"model": MODELS[dataset], "conditions": "noctx = target only; ctx = (target, CTX-sep context)",
                      "max_length": MAX_LENGTH, "truncation": "target never cut; context cut from its oldest end",
-                     "epochs": EPOCHS[mode], "batch_size": BATCH_SIZE, "learning_rate": LEARNING_RATE,
+                     "epochs": epochs, "batch_size": BATCH_SIZE, "learning_rate": LEARNING_RATE,
                      "weight_decay": WEIGHT_DECAY, "warmup_share": WARMUP_SHARE, "max_grad_norm": MAX_GRAD_NORM,
                      "loss": "cross-entropy with balanced class weights of the training part", "fp16": FP16,
                      "training_seed": seed, "validation": f"GroupShuffleSplit(test_size={VAL_SHARE}, seed {SEED}) of the "
-                     "training groups, used only to choose the threshold maximising positive-class F1",
+                     "training groups, used only to choose the threshold maximising positive-class F1"
+                     f"{', the epoch and the collapse retries' if v2 else ''}; the test group is never in it",
+                     **(v2_settings if v2 else {}),
                      "bootstrap": f"{N_BOOTSTRAP} resamples of folds (seed {SEED}), percentile 95% CI"},
         "versions": {"python": platform.python_version(), "torch": torch.__version__,
                      "transformers": transformers.__version__, "scikit-learn": sklearn.__version__, "gpu": GPU},
@@ -295,12 +366,12 @@ def run(dataset, mode, out, seed=SEED):
     print(f"wrote {', '.join(p.name for p in paths.values())}")
 
 
-def seed_table(dataset, out):
+def seed_table(dataset, out, tag=""):
     """Per training seed, and for the per-fold PR-AUC averaged over the seeds: ctx - noctx (main), noctx - TF-IDF and
     ctx - CTX-sep (per-fold PR-AUC; TF-IDF and CTX-sep from EXP-03b), plus the SD of each mean over the seeds. Seed 42
     comes from results/, the robustness seeds from out."""
-    files = {SEED: RESULTS_DIR / f"transformer_{dataset}_per_fold.csv",
-             **{s: out / f"transformer_{dataset}_seed{s}_per_fold.csv" for s in ROBUSTNESS_SEEDS}}
+    files = {SEED: RESULTS_DIR / f"transformer_{dataset}{tag}_per_fold.csv",
+             **{s: out / f"transformer_{dataset}{tag}_seed{s}_per_fold.csv" for s in ROBUSTNESS_SEEDS}}
     pr_auc = {s: pd.read_csv(f, dtype={"group": str}).pivot(index="group", columns="model", values="pr_auc")
               for s, f in files.items()}
     pr_auc["mean over seeds"] = sum(pr_auc.values()) / len(files)
@@ -318,7 +389,7 @@ def seed_table(dataset, out):
     table = pd.DataFrame(rows)
     sd = table[table.seed.isin(files)].groupby("comparison", sort=False)[["mean_a", "mean_b", "difference"]].std()
     table = pd.concat([table, sd.reset_index().assign(seed="sd over seeds")], ignore_index=True)
-    path = out / f"transformer_{dataset}_seeds.csv"
+    path = out / f"transformer_{dataset}{tag}_seeds.csv"
     if path.exists():
         raise SystemExit(f"{path} already exists; not overwriting")
     table.to_csv(path, index=False)
@@ -327,14 +398,19 @@ def seed_table(dataset, out):
 
 
 if __name__ == "__main__":
-    mode, out_dir = sys.argv[1], Path(sys.argv[2])
-    assert mode in ["test", "full", "seeds"], "mode is test, full or seeds"
-    if mode == "seeds":
-        dataset = sys.argv[3]
+    args = [a for a in sys.argv[1:] if a != "--fp32"]
+    mode, out_dir = args[0], Path(args[1])
+    assert mode in ["test", "full", "seeds", "v2", "v2-seeds"], "mode is test, full, seeds, v2 or v2-seeds"
+    if mode in ["seeds", "v2-seeds"]:
+        v2 = mode == "v2-seeds"
+        dataset, tag = ("diplomacy", "_v2") if v2 else (args[2], "")
         for s in ROBUSTNESS_SEEDS:
-            if not (out_dir / f"transformer_{dataset}_seed{s}_summary.json").exists():  # else finished before a restart
-                run(dataset, "full", out_dir, s)
-        seed_table(dataset, out_dir)
+            if not (out_dir / f"transformer_{dataset}{tag}_seed{s}_summary.json").exists():  # else finished before
+                run(dataset, "full", out_dir, s, v2)
+        seed_table(dataset, out_dir, tag)
+    elif mode == "v2":
+        game = args[2] if len(args) > 2 else None
+        run("diplomacy", "pilot" if game else "full", out_dir, v2=True, game=game)
     else:
         for name in MODELS:
             run(name, mode, out_dir)
