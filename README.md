@@ -47,7 +47,7 @@ How to run them:
    The runner does not overwrite finished result files.
 5. Copy the result files from the output folder on Drive to `results/`.
 
-`colab/exp05.ipynb` runs the modes `test`, `full` and `seeds` (learning rate 2e-5, 3 passes).
+`colab/exp05.ipynb` runs the modes `test`, `full` and `seeds decour` (learning rate 2e-5, 3 passes).
 `colab/exp05b.ipynb` runs the final Diplomacy settings: `v2` (with a game number: a pilot on that game only)
 and `v2-seeds` (learning rate 1e-5, best of up to 4 passes, retraining of failed runs). The modes are
 described at the top of `experiments/run_transformer.py`.
@@ -63,10 +63,10 @@ All result files are in `results/`.
 | Table 4, Panel B: speaker deviation against questions and listener's reply | `analysis/dev_vs_other_groups.py` (reads `groups_*_per_fold_v2.csv`) | `dev_vs_other_groups.csv` |
 | Research question 3: all five kinds against the most informative kind | `experiments/run_groups.py` | `groups_*_summary_v2.json` (key `best_group_vs_all`) |
 | Table 5 and Table C5: fine-tuned transformers and their seeds | `experiments/run_transformer.py`. Diplomacy: `colab/exp05b.ipynb`, modes `v2` and `v2-seeds`. DECOUR: `colab/exp05.ipynb`, modes `full` and `seeds decour` (learning rate 2e-5) | Diplomacy: `transformer_diplomacy_v2_summary.json`, `transformer_diplomacy_v2_per_fold.csv`, `transformer_diplomacy_v2_seed43_*`, `transformer_diplomacy_v2_seed44_*`, `transformer_diplomacy_v2_seeds.csv`. DECOUR: `transformer_decour_summary.json`, `transformer_decour_per_fold.csv`, `transformer_decour_seed43_*`, `transformer_decour_seed44_*`, `transformer_decour_seeds.csv` |
-| Figure 3, Table C2 (position groups) and Table C3 (thirds) | `experiments/run_groups.py`; the figure with `analysis/thesis_figures.py` | `groups_*_bins_v2.csv`, `groups_*_thirds_v2.csv`. These files also hold F1 by position and the rows of the robustness and exploratory models. The transformers: `transformer_*_bins.csv`, `transformer_*_thirds.csv` |
+| Figure 3, Table C2 (position groups) and Table C3 (thirds) | `experiments/run_groups.py`; the figure with `analysis/thesis_figures.py` | `groups_*_bins_v2.csv`, `groups_*_thirds_v2.csv`. These files also hold F1 by position and the rows of the robustness and exploratory models |
 | Table C4: DECOUR without the uncertain utterances | `experiments/run_groups_nounc.py` | `groups_decour_nounc_summary.json`, `groups_decour_nounc_per_fold.csv` |
 | Table C6: earlier turns in a separate block (exploratory) | `experiments/run_groups.py` (CTX-sep, ALL-sep); `experiments/run_transformer.py` (transformer against CTX-sep) | `groups_*_summary_v2.json` (models `CTX-sep` and `ALL-sep`, keys `best_group_vs_all` and `ctx_sep_vs_ctx`); transformer summaries (key `table_b`, `ctx_minus_ctx_sep (EXPLORATORY)`) |
-| Section 4.6: first Diplomacy transformer run (learning rate 2e-5, 3 passes) | `experiments/run_transformer.py` via `colab/exp05.ipynb`, modes `full` and `seeds diplomacy` | `transformer_diplomacy_*` files without `_v2` |
+| Section 4.6: first Diplomacy transformer run (learning rate 2e-5, 3 passes) | `experiments/run_transformer.py` via `colab/exp05.ipynb`, mode `full` | `transformer_diplomacy_summary.json`, `transformer_diplomacy_per_fold.csv` |
 | Robustness checks: speaker deviation from five earlier messages, leave-one-hearing-out, official Diplomacy split | `experiments/run_groups.py`, `analysis/dev_vs_other_groups.py`, both baseline scripts | `groups_*_summary_v2.json` (models `DEV_m5`, `ALL_m5`), `dev_vs_other_groups.csv` (rows `DEV_m5`), `decour_baseline_summary_v2.json` (key `leave_one_hearing_out`), `diplomacy_baseline_summary_v2grid.json` (key `official_split`) |
 | Methods, pipeline checks: reproduction of Kim et al. and labels shuffled within each game or hearing | both baseline scripts | `diplomacy_baseline_summary_v2grid.json` (keys `kim_settings_official_split`, `shuffled_label_check`), `decour_baseline_summary_v2.json` (key `shuffled_label_check`) |
 | Methods, transformer label-shuffle check on one DECOUR fold | `experiments/run_transformer.py` mode `test` (`colab/exp05.ipynb`), then `analysis/exp05_shuffle_chance_range.py` | `test_decour.json` (key `label_shuffle`), `exp05_shuffle_chance_range.json` |
@@ -102,10 +102,13 @@ bootstrap.
 
 ## Results
 
-`results/` holds the summary results: summary JSON files, per-fold tables, results per position group
-(`_bins`) and per third (`_thirds`), and the seed tables of the transformers. The files with one row per
+`results/` holds only the results the thesis uses: summary JSON files, per-fold tables, results per
+position group (`_bins`) and per third (`_thirds`) of the feature-group models, and the seed tables of the
+transformers. The transformer runner also writes results per position group and per third; the thesis does
+not use them, so they are left out. The files with one row per
 message or utterance (`*_oof*.csv`) are not published, because they contain the labels row by row. The scripts
 above regenerate them from the data.
 
-The `transformer_diplomacy_*` files without `_v2` are the first Diplomacy transformer run, which the thesis
-reports in Section 4.6. The final Diplomacy transformer results are the `_v2` files.
+`transformer_diplomacy_summary.json` and `transformer_diplomacy_per_fold.csv` are the first Diplomacy
+transformer run, which the thesis reports in Section 4.6. The final Diplomacy transformer results are the
+`_v2` files.
