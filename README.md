@@ -58,21 +58,25 @@ All result files are in `results/`.
 
 | Thesis | Script | Result files |
 |---|---|---|
+| Figure 1: the two pipelines | `analysis/thesis_figures.py` (a drawing, no data needed) | `figures/figure1_pipeline.png` |
 | Table 3: baselines | `baselines/diplomacy_tfidf_lr.py`, `baselines/decour_tfidf_lr.py` | `diplomacy_baseline_summary_v2grid.json`, `decour_baseline_summary_v2.json`, `decour_baseline_per_fold_v2.csv` |
 | Table 4, Panel A: each kind of information against the single-statement model | `experiments/run_groups.py` | `groups_diplomacy_summary_v2.json`, `groups_decour_summary_v2.json` (key `models`), `groups_*_per_fold_v2.csv` |
 | Table 4, Panel B: speaker deviation against questions and listener's reply | `analysis/dev_vs_other_groups.py` (reads `groups_*_per_fold_v2.csv`) | `dev_vs_other_groups.csv` |
 | Research question 3: all five kinds against the most informative kind | `experiments/run_groups.py` | `groups_*_summary_v2.json` (key `best_group_vs_all`) |
 | Table 5 and Table C5: fine-tuned transformers and their seeds | `experiments/run_transformer.py`. Diplomacy: `colab/exp05b.ipynb`, modes `v2` and `v2-seeds`. DECOUR: `colab/exp05.ipynb`, modes `full` and `seeds decour` (learning rate 2e-5) | Diplomacy: `transformer_diplomacy_v2_summary.json`, `transformer_diplomacy_v2_per_fold.csv`, `transformer_diplomacy_v2_seed43_*`, `transformer_diplomacy_v2_seed44_*`, `transformer_diplomacy_v2_seeds.csv`. DECOUR: `transformer_decour_summary.json`, `transformer_decour_per_fold.csv`, `transformer_decour_seed43_*`, `transformer_decour_seed44_*`, `transformer_decour_seeds.csv` |
 | Figure 3, Table C2 (position groups) and Table C3 (thirds) | `experiments/run_groups.py`; the figure with `analysis/thesis_figures.py` | `groups_*_bins_v2.csv`, `groups_*_thirds_v2.csv`. These files also hold F1 by position and the rows of the robustness and exploratory models |
+| Table C1: pooled PR-AUC, precision and recall of all main models | `analysis/pooled_metrics.py` (reads the out-of-fold files of both baseline scripts and `run_groups.py`, and the transformer summaries, key `table_a`) | `table_c1_pooled_metrics.csv` |
 | Table C4: DECOUR without the uncertain utterances | `experiments/run_groups_nounc.py` | `groups_decour_nounc_summary.json`, `groups_decour_nounc_per_fold.csv` |
 | Table C6: earlier turns in a separate block (exploratory) | `experiments/run_groups.py` (CTX-sep, ALL-sep); `experiments/run_transformer.py` (transformer against CTX-sep) | `groups_*_summary_v2.json` (models `CTX-sep` and `ALL-sep`, keys `best_group_vs_all` and `ctx_sep_vs_ctx`); transformer summaries (key `table_b`, `ctx_minus_ctx_sep (EXPLORATORY)`) |
 | Section 4.6: first Diplomacy transformer run (learning rate 2e-5, 3 passes) | `experiments/run_transformer.py` via `colab/exp05.ipynb`, mode `full` | `transformer_diplomacy_summary.json`, `transformer_diplomacy_per_fold.csv` |
+| Section 4.6: spread of the test scores per game in that first run (runs with SD below .001) | `analysis/transformer_first_run_spread.py` (reads the run's `transformer_diplomacy_oof.csv`) | `transformer_diplomacy_first_run_spread.csv` |
 | Robustness checks: speaker deviation from five earlier messages, leave-one-hearing-out, official Diplomacy split | `experiments/run_groups.py`, `analysis/dev_vs_other_groups.py`, both baseline scripts | `groups_*_summary_v2.json` (models `DEV_m5`, `ALL_m5`), `dev_vs_other_groups.csv` (rows `DEV_m5`), `decour_baseline_summary_v2.json` (key `leave_one_hearing_out`), `diplomacy_baseline_summary_v2grid.json` (key `official_split`) |
 | Methods, pipeline checks: reproduction of Kim et al. and labels shuffled within each game or hearing | both baseline scripts | `diplomacy_baseline_summary_v2grid.json` (keys `kim_settings_official_split`, `shuffled_label_check`), `decour_baseline_summary_v2.json` (key `shuffled_label_check`) |
 | Methods, transformer label-shuffle check on one DECOUR fold | `experiments/run_transformer.py` mode `test` (`colab/exp05.ipynb`), then `analysis/exp05_shuffle_chance_range.py` | `test_decour.json` (key `label_shuffle`), `exp05_shuffle_chance_range.json` |
 | Appendix A: descriptives of both datasets | `analysis/descriptives.py` | printed, and written to `descriptives_*.csv` |
+| Table A1: labelled utterances per DECOUR hearing, with the interviewee's role | `analysis/descriptives.py` | `descriptives_decour_per_hearing.csv` |
 | Table B1: transformer settings | constants at the top of `experiments/run_transformer.py` | transformer summaries (key `settings`) |
-| Figures 2 and 3 | `analysis/thesis_figures.py` (needs the output of `run_groups.py`) | `figures/figure2_precision_recall_diplomacy.png`, `figures/figure3_gain_by_position.png` |
+| Figures 1, 2 and 3 | `analysis/thesis_figures.py` (Figures 2 and 3 need the output of `run_groups.py`: `groups_diplomacy_oof_v2.csv` and `groups_*_bins_v2.csv`) | `figures/figure1_pipeline.png`, `figures/figure2_precision_recall_diplomacy.png`, `figures/figure3_gain_by_position.png` |
 
 Shared code: `loaders/` reads the datasets, `features/groups.py` builds the kinds of conversational
 information, and `pipeline/core.py` holds the cross-validation, tuning of C, threshold choice, metrics and
