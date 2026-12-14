@@ -108,8 +108,10 @@ bootstrap.
 
 `results/` holds only the results the thesis uses: summary JSON files, per-fold tables, results per
 position group (`_bins`) and per third (`_thirds`) of the feature-group models, and the seed tables of the
-transformers. The transformer runner also writes results per position group and per third; the thesis does
-not use them, so they are left out. The files with one row per
+transformers. It also holds `table_c1_pooled_metrics.csv`, `transformer_diplomacy_first_run_spread.csv`, the
+descriptives tables (`descriptives_*.csv`) and the thesis figures (`results/figures/`). The transformer
+runner also writes results per position group and per third; the thesis does not use them, so they are left
+out. The files with one row per
 message or utterance (`*_oof*.csv`) are not published, because they contain the labels row by row. The scripts
 above regenerate them from the data.
 

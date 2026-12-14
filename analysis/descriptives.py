@@ -14,7 +14,7 @@ from loaders.diplomacy import load_diplomacy  # noqa: E402
 
 RESULTS_DIR = ROOT / "results"
 DECOUR_DIR = ROOT / "data" / "decour" / "DECOUR_2012_original"
-# interviewee roles (header field typesub)
+# XML header field typesub: defwit = Witness, def = Defendant, expwit = Expert witness, vic = Victim (totals 19 / 14 / 1 / 1 match Table A1 and Fornaciari & Poesio, 2012)
 ROLES = {"defwit": "Witness", "def": "Defendant", "expwit": "Expert witness", "vic": "Victim"}
 
 
